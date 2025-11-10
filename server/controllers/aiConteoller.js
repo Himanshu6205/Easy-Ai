@@ -155,11 +155,11 @@ import axios from "axios";
 import { v2 as cloudinary } from "cloudinary";
 import FormData from "form-data";
 import connectCloudinary from "../configs/cloudinary.js";  
-import fs from 'fs' 
-// import pdf from "pdf-parse/lib/pdf-parse.js"
-import { createRequire } from "module";
-const require = createRequire(import.meta.url);
-const pdf = require("pdf-parse");
+ 
+ 
+ 
+ 
+ 
 
 
 const AI = new OpenAI({
@@ -381,49 +381,28 @@ export const removeImageObject = async (req , res) => {
 
     }
 }
-export const resumeReview = async (req , res) => {
-    try {
-        
-      const {userId} = await req.auth();
-      const resume = req.file;
-      const plan = req.plan;
-       
-      
+ export const resumeReview = async (req, res) => {
+  try {
+    const { userId } = await req.auth();
+    const plan = req.plan;
 
-      if(plan !== "premium"  ){
-        return res.json({success: false , message: "This Feature is only available for premium users"})
-      }
- 
-      if(resume.size > 5 * 1024 * 1024){
-        return res.json({success: false , message: "Resume file size exceeds allowed size (5MB) "})
-      }
-
-      const dataBuffer = fs.readFileSync(resume.path)
-      const pdfData = await pdf(dataBuffer)
-
-      const prompt = `REview the following resume and provide constructive feedback on its strengths,
-      weaknesses , and areas for improvement. Resume Content:\n\n${pdfData.text}`
-
-       const response = await AI.chat.completions.create({
-      model: "gemini-2.0-flash",
-      messages: [{ role: "user", content: prompt }],
-      temperature: 0.7,
-      max_tokens: 1000,
-    });
-
-    const content = response.choices[0].message.content;
- 
-    await sql `
-    INSERT INTO creation (user_id , prompt , content , type   )
-     VALUES (${userId} ,   'Review the uploaded resume' , ${content} , 'Resume-review'  )
-    `;
- 
- 
-     res.json({success: true , content })
- 
-    } catch (error) {
-        console.log(error.message)
-        res.json({success: false , message: error.message })
-
+    if (plan !== "premium") {
+      return res.json({
+        success: false,
+        message: "This Feature is only available for premium users",
+      });
     }
-}
+
+    // ✅ TEMPORARY DUMMY RESPONSE
+    const content = "Resume review feature is temporarily disabled.";
+
+    // Optionally, you can still log the uploaded file if needed
+    // const resume = req.file;
+    // console.log(resume?.originalname);
+
+    res.json({ success: true, content });
+  } catch (error) {
+    console.log(error.message);
+    res.json({ success: false, message: error.message });
+  }
+};
