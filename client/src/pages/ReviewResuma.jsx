@@ -1,12 +1,40 @@
+import { useAuth } from "@clerk/clerk-react";
 import { FileText, Sparkles } from "lucide-react";
 import React, { useState } from "react";
+import axios from "axios";
+import toast from "react-hot-toast";
+import Markdown from "react-markdown";
+
+axios.defaults.baseURL = import.meta.env.VITE_BASE_URL;
 
 const ReviewResuma = () => {
   const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [content, setContent] = useState("");
 
-  const onSubmitHandler = (e) => {
+  const { getToken } = useAuth();
+
+  const onSubmitHandler = async (e) => {
     e.preventDefault();
-    console.log("Your Title is generating .......");
+    try {
+      setLoading(true);
+
+      const formData = new FormData();
+      formData.append("resume", input);
+
+      const { data } = await axios.post("/api/ai/resume-review", formData, {
+        headers: { Authorization: `Bearer ${await getToken()}` },
+      });
+
+      if (data.success) {
+        setContent(data.content);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+    setLoading(false);
   };
 
   return (
@@ -36,7 +64,14 @@ const ReviewResuma = () => {
           className="w-full justify-center flex items-center gap-2 bg-gradient-to-r from-[#00DA83]
         to-[#009BB3] text-white px-4 py-2 mt-6 text-sm rounded-lg cursor-pointer"
         >
-          <FileText className="w-5" />
+          {loading ? (
+            <span
+              className="w-4 h-4 my-1 rounded-full border-2 border-t-transparent
+         animate-spin"
+            ></span>
+          ) : (
+            <FileText className="w-5" />
+          )}
           Review Resume
         </button>
       </form>
@@ -51,15 +86,20 @@ const ReviewResuma = () => {
           <h1 className="text-xl font-semibold">Analysis Result</h1>
         </div>
 
-        <div
-          className="flex-1 flex justify-center items-center
-        "
-        >
-          <div className="text-sm flex flex-col items-center gap-5 text-gray-400">
-            <FileText className="w-9 h-9" />
-            <p>Upload an Resume and we will review for you</p>
+        {!content ? (
+          <div className="flex-1 flex justify-center items-center  ">
+            <div className="text-sm flex flex-col items-center gap-5 text-gray-400">
+              <FileText className="w-9 h-9" />
+              <p>Upload an Resume and we will review for you</p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="mt-3 h-full overflow-y-scroll text-sm text-slate-600">
+            <div className="reset-tw">
+              <Markdown>{content}</Markdown>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
