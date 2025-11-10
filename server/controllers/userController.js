@@ -3,7 +3,7 @@ import sql from "../configs/db.js";
 export const getUserCreation = async (req,res) => {
     try {
         
-     const {userId} = req.auth()
+     const {userId} = await req.auth()
 
      const creations = await sql`SELECT * FROM creation WHERE user_id = ${userId} ORDER BY created_at DESC`;
 
@@ -27,13 +27,13 @@ res.json({success: true , creations})
 export const toggleLikeCreation = async (req,res) => {
     try {
    
-    const {userId} = req.auth()
+    const {userId} = await req.auth()
     const {id} = req.body
 
     const [creation] = await sql`SELECT * FROM creation WHERE id = ${id}` 
 
      if(!creation){
-        return res.json({success: false , message: "Creation not vfound"})
+        return res.json({success: false , message: "Creation not found"})
      }
 
      const currentLikes = creation.likes;

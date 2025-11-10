@@ -170,7 +170,7 @@ const AI = new OpenAI({
 // ------------------ Generate Articles ------------------
 export const generateArticles = async (req, res) => {
   try {
-    const { userId } = req.auth();
+    const { userId } = await req.auth();
     const { prompt, length } = req.body;
     const plan = req.plan;
     const free_usage = req.free_usage;
@@ -214,7 +214,7 @@ export const generateArticles = async (req, res) => {
 // ------------------ Generate Blog Title ------------------
 export const generateBlogTitle = async (req, res) => {
   try {
-    const { userId } = req.auth();
+    const { userId } = await  req.auth();
     const { prompt } = req.body;
     const plan = req.plan;
     const free_usage = req.free_usage;
@@ -258,7 +258,7 @@ export const generateBlogTitle = async (req, res) => {
 // ------------------ Generate Image ------------------
 export const generateImage = async (req, res) => {
   try {
-    const { userId } = req.auth();
+    const { userId } = await  req.auth();
     const { prompt, publish } = req.body;
     const plan = req.plan;
 
@@ -314,7 +314,7 @@ export const generateImage = async (req, res) => {
 export const removeImageBackground = async (req , res) => {
     try {
         
-      const {userId} = req.auth();
+      const {userId} = await req.auth();
       const image = req.file;
       const plan = req.plan;
       
@@ -350,7 +350,7 @@ export const removeImageBackground = async (req , res) => {
 export const removeImageObject = async (req , res) => {
     try {
         
-      const {userId} = req.auth();
+      const {userId} = await req.auth();
       const image = req.file;
       const plan = req.plan;
       const {object} = req.body;
@@ -384,7 +384,7 @@ export const removeImageObject = async (req , res) => {
 export const resumeReview = async (req , res) => {
     try {
         
-      const {userId} = req.auth();
+      const {userId} = await req.auth();
       const resume = req.file;
       const plan = req.plan;
        
